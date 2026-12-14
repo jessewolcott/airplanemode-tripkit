@@ -1,0 +1,16 @@
+# AirplaneMode app manifest. See the platform repo: docs/app-contract.md
+id: trip
+name: Trip kit
+description: The group's calendar, packing list and shared expenses, plus outside calendars (Google, iCloud, Outlook) saved for when the box is offline.
+image: ghcr.io/jessewolcott/airplanemode-tripkit
+port: 8000
+path: /trip/
+memory: 128m          # ~40 MB; a 4 MB outside calendar (the cap) peaks at ~90 MB
+volume: /data         # trip.json and feeds.json: keep it on a named volume
+needs:
+  llm: none
+  internet: optional  # only to fetch outside calendars (.ics links); everything else is local
+env:
+  ADMIN_URL: The platform's admin service (http://admin:8000) for who's who names (GET /api/me) and the admin (trip settings, outside calendars, removing anything). Empty = standalone, everyone is the admin.
+  FEED_EVERY: Seconds between outside-calendar fetches (default 1800; 0 = only when the admin asks).
+  DATA_DIR: Where trip.json and feeds.json live (default /data).

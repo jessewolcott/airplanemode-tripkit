@@ -1,0 +1,5 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+icalendar==7.3.3
+recurring-ical-events==3.10.3
+tzdata==2026.6

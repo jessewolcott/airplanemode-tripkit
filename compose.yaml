@@ -1,0 +1,18 @@
+# Standalone development:  docker compose up -d --build  ->  http://localhost:8777
+# Standalone there's no admin service: nobody has a who's who name and everyone is the admin
+# (trip settings, outside calendars). On the box, Trip kit runs from the airplanemode platform
+# repo at /trip/.
+
+name: trip-dev
+
+services:
+  trip:
+    build: .
+    volumes:
+      - trip-data:/data            # trip.json (plans, packing, money) and feeds.json (saved outside calendars)
+    ports:
+      - "${PORT:-8777}:8000"
+    mem_limit: 128m
+
+volumes:
+  trip-data:

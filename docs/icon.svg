@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Trip kit">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2129"/>
+      <stop offset="1" stop-color="#0d0f12"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="410">
+      <stop offset="0" stop-color="#cdeeaa"/>
+      <stop offset="1" stop-color="#9fd36b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#2b313b" stroke-width="4"/>
+  <!-- a suitcase whose front is a calendar page -->
+  <path d="M206 150v-30a18 18 0 0 1 18-18h64a18 18 0 0 1 18 18v30" fill="none" stroke="url(#ink)" stroke-width="24" stroke-linejoin="round"/>
+  <rect x="98" y="150" width="316" height="248" rx="34" fill="none" stroke="url(#ink)" stroke-width="26"/>
+  <path d="M98 214h316" stroke="#9fd36b" stroke-width="20" opacity=".8"/>
+  <g fill="#9fd36b">
+    <rect x="148" y="250" width="44" height="36" rx="7" opacity=".55"/>
+    <rect x="234" y="250" width="44" height="36" rx="7" opacity=".55"/>
+    <rect x="320" y="250" width="44" height="36" rx="7"/>
+    <rect x="148" y="314" width="44" height="36" rx="7" opacity=".55"/>
+    <rect x="234" y="314" width="44" height="36" rx="7" opacity=".55"/>
+    <rect x="320" y="314" width="44" height="36" rx="7" opacity=".55"/>
+  </g>
+  <path d="M330 270l10 9 17-20" fill="none" stroke="#1b2a0e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

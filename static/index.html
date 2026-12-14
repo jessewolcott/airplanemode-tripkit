@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Trip kit · AirplaneMode</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%239fd36b'/%3E%3Crect x='3' y='5' width='10' height='8' rx='1.5' stroke='%231b2a0e' stroke-width='1.5' fill='none'/%3E%3Cpath d='M6 5V3.5h4V5' stroke='%231b2a0e' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0d0f12; --panel: #14171c; --panel2: #1a1e24; --line: #252a32; --line2: #333a44;
+    --ink: #e4dfd3; --dim: #8f8c84; --accent: #9fd36b; --accent-ink: #1b2a0e; --amber: #f2b34b; --bad: #e07a6a;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+  main { max-width: 820px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 100px max(14px, env(safe-area-inset-left)); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 1.35rem; margin: 0; line-height: 1.2; } h1 span { color: var(--accent); }
+  .sub { color: var(--dim); font-size: .85rem; margin-top: 2px; }
+  /* AirplaneMode home button (app contract item 10): top right of every screen */
+  a.am-home { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px;
+              color: var(--dim); background: var(--panel); border: 1px solid var(--line); text-decoration: none; transition: color .15s, border-color .15s; }
+  a.am-home:hover { color: var(--ink); border-color: var(--dim); }
+  a.am-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { a.am-home { transition: none; } }
+  a { color: var(--accent); }
+  .people { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; align-items: center; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px 3px 8px; font-size: .86rem; white-space: nowrap; }
+  .chip.me { border-color: var(--accent); }
+  .chip button { background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0 0 0 4px; font-size: .9rem; }
+  .chip button:hover { color: var(--bad); }
+  .linkbtn { background: none; border: 1px dashed var(--line2); color: var(--dim); border-radius: 999px; padding: 3px 11px; font: .86rem var(--sans); cursor: pointer; }
+  .linkbtn:hover { color: var(--ink); border-color: var(--dim); }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 4px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
+  nav button { font: 600 .92rem var(--sans); color: var(--dim); background: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 13px; cursor: pointer; white-space: nowrap; }
+  nav button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+  nav button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h2 { font-size: 1rem; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  h2 small { font: .75rem var(--mono); color: var(--dim); font-weight: 400; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  label { display: block; font-size: .78rem; color: var(--dim); margin: 8px 0 4px; }
+  textarea, input, select { width: 100%; font: .95rem var(--sans); color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line2); border-radius: 7px; padding: 9px 11px; }
+  textarea { min-height: 70px; resize: vertical; }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); }
+  input[type="date"], input[type="time"] { color-scheme: dark; }
+  input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .grid3 { display: grid; grid-template-columns: 2fr 1fr; gap: 0 10px; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; flex-wrap: wrap; }
+  .btn { font: 600 .9rem var(--sans); padding: 9px 14px; border-radius: 7px; border: 1px solid var(--line2); background: var(--panel2); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.small { padding: 5px 10px; font-size: .8rem; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .msg { font-size: .82rem; color: var(--bad); min-height: 1.2em; }
+  .note { font-size: .82rem; color: var(--dim); }
+  .empty { color: var(--dim); font-size: .9rem; padding: 6px 2px; }
+  .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+  .seg button { font: 600 .82rem var(--sans); background: none; color: var(--dim); border: 0; padding: 7px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel2); color: var(--ink); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .bar .tz { display: flex; gap: 6px; align-items: center; font-size: .8rem; color: var(--dim); }
+  .bar .tz select { width: auto; max-width: 180px; padding: 6px 8px; font-size: .82rem; }
+  .days { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: thin; }
+  .days button { flex: none; min-width: 54px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 6px 6px 5px; color: var(--ink); cursor: pointer; font: .78rem var(--sans); }
+  .days button b { display: block; font-size: 1.05rem; }
+  .days button .dot { display: block; height: 6px; margin-top: 2px; }
+  .days button .dot i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 0 1px; }
+  .days button[aria-pressed="true"] { border-color: var(--accent); background: var(--panel2); }
+  .days button.today b { color: var(--accent); }
+  .dayhead { font-weight: 700; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+  .dayhead small { color: var(--dim); font: .75rem var(--mono); font-weight: 400; }
+  .list { display: grid; gap: 8px; }
+  .ev { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 76px 1fr; gap: 10px; }
+  .ev.outside { border-left-color: var(--c, #7fb8e6); background: #12151a; }
+  .ev.past { opacity: .55; }
+  .ev .t { font: 700 .9rem var(--mono); color: var(--accent); }
+  .ev.outside .t { color: var(--c, #7fb8e6); }
+  .ev .t small { display: block; font-weight: 400; color: var(--dim); font-size: .72rem; }
+  .ev .title { font-weight: 650; overflow-wrap: anywhere; }
+  .ev .meta { font-size: .8rem; color: var(--dim); margin-top: 2px; overflow-wrap: anywhere; }
+  .ev .notes { font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 4px; color: #cfc9bc; }
+  .ev .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .ev .going { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .ev .going span { font-size: .76rem; background: var(--panel2); border-radius: 999px; padding: 1px 8px; }
+  .src { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; color: var(--dim); }
+  .src i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .tick { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+  .tick input { width: 20px; height: 20px; flex: none; }
+  .tick .txt { flex: 1; overflow-wrap: anywhere; }
+  .tick.done .txt { color: var(--dim); text-decoration: line-through; }
+  .tick small { color: var(--dim); font-size: .72rem; display: inline-block; }
+  .tick button { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 1.05rem; padding: 2px 6px; }
+  .tick button:hover { color: var(--bad); }
+  .add { display: flex; gap: 8px; margin-top: 8px; }
+  .add input { flex: 1; }
+  .cols { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .cols { grid-template-columns: 1fr 1fr; } }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checks label { display: inline-flex; gap: 6px; align-items: center; margin: 0; color: var(--ink); font-size: .88rem; background: var(--bg); border: 1px solid var(--line2); border-radius: 999px; padding: 4px 11px 4px 8px; cursor: pointer; }
+  .pay { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; flex-wrap: wrap; }
+  .pay .amt { margin-left: auto; font: 700 .95rem var(--mono); color: var(--accent); }
+  .x { display: flex; gap: 10px; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; align-items: center; }
+  .x .body { flex: 1; min-width: 0; }
+  .x .amt { font: 700 .92rem var(--mono); white-space: nowrap; }
+  .x .meta { font-size: .76rem; color: var(--dim); overflow-wrap: anywhere; }
+  .x button, .ev .acts button.del { font: .74rem var(--mono); color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+  .x button:hover, .ev .acts button.del:hover { color: var(--bad); border-color: var(--bad); }
+  .feed { display: grid; gap: 4px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 9px; }
+  .feed code { font-size: .72rem; color: var(--dim); overflow-wrap: anywhere; }
+  .feed .err { color: var(--amber); font-size: .8rem; }
+  dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line2); border-radius: 12px; padding: 16px; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 6px; }
+  .fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); border-radius: 999px; padding: 12px 18px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="title">Trip <span>kit</span></h1>
+      <div class="sub" id="dates"></div>
+    </div>
+    <a class="am-home" href="../" aria-label="AirplaneMode home" title="AirplaneMode home">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="people" id="people" aria-label="Who's on the trip"></div>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="cal" aria-selected="true">Calendar</button>
+    <button role="tab" data-tab="pack" aria-selected="false">Packing</button>
+    <button role="tab" data-tab="money" aria-selected="false">Money</button>
+    <button role="tab" data-tab="set" aria-selected="false" id="setTab" hidden>Trip settings</button>
+  </nav>
+
+  <!-- ===== calendar ===== -->
+  <section id="cal">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="day" aria-pressed="true">Day</button><button data-view="list" aria-pressed="false">List</button>
+      </div>
+      <label class="tz" for="viewTz">Times in <select id="viewTz"></select></label>
+    </div>
+    <div class="days" id="days" hidden></div>
+    <div id="calBody"><p class="empty">Loading…</p></div>
+    <p class="note" id="feedNote"></p>
+    <p class="note">Add the trip to your phone's calendar: <a href="calendar.ics" download="trip.ics">calendar.ics</a>
+      (<span id="icsUrl"></span>; it only updates while you're on this hotspot).</p>
+    <button class="btn primary fab" id="addEv" type="button">+ Add to the calendar</button>
+  </section>
+
+  <!-- ===== packing ===== -->
+  <section id="pack" hidden>
+    <div class="cols">
+      <div>
+        <h2>For everyone <small id="sharedCount"></small></h2>
+        <form class="add" id="addShared"><input id="sharedText" maxlength="80" placeholder="Sun cream, adapter, cards…" aria-label="Add to the shared list"><button class="btn primary">Add</button></form>
+        <div class="msg" id="sharedMsg" role="alert"></div>
+        <div class="list" id="sharedList"></div>
+      </div>
+      <div>
+        <h2>Just me <small id="mineCount"></small></h2>
+        <form class="add" id="addMine"><input id="mineText" maxlength="80" placeholder="Passport, charger, glasses…" aria-label="Add to your own list"><button class="btn primary">Add</button></form>
+        <div class="msg" id="mineMsg" role="alert"></div>
+        <div class="list" id="mineList"></div>
+        <p class="note">Only this phone (and your name on others) sees this list.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== money ===== -->
+  <section id="money" hidden>
+    <form class="box" id="xForm">
+      <div class="grid3">
+        <div><label for="xTitle">What for</label><input id="xTitle" maxlength="60" placeholder="Dinner, taxi, tickets…" required></div>
+        <div><label for="xDate">Day</label><input id="xDate" type="date"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="xAmount">Amount</label><input id="xAmount" inputmode="decimal" placeholder="84.50" required></div>
+        <div><label for="xCur">Currency</label><input id="xCur" maxlength="3" placeholder="EUR" list="curList" autocapitalize="characters" required></div>
+      </div>
+      <datalist id="curList"></datalist>
+      <label for="xPaid">Paid by</label><select id="xPaid"></select>
+      <label>Split between</label><div class="checks" id="xSplit"></div>
+      <div class="row"><span class="msg" id="xMsg" role="alert"></span><button class="btn primary" id="xBtn">Add expense</button></div>
+    </form>
+    <h2>Settle up</h2>
+    <div id="settle"></div>
+    <h2>Expenses <small id="xCount"></small></h2>
+    <div class="list" id="xList"></div>
+    <h2>All in one currency</h2>
+    <form class="box" id="rateForm">
+      <p class="note" style="margin-top:0">Rates you type in (the box doesn't look them up). Leave empty to settle each currency on its own.</p>
+      <label for="rBase">Settle everything in</label><input id="rBase" maxlength="3" placeholder="EUR" autocapitalize="characters" list="curList">
+      <div id="rRates"></div>
+      <div class="row"><span class="note" id="rAt"></span><button class="btn" id="rBtn">Save rates</button></div>
+      <div class="msg" id="rMsg" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- ===== settings (admin) ===== -->
+  <section id="set" hidden>
+    <form class="box" id="sForm">
+      <label for="sName">Trip name</label><input id="sName" maxlength="40" placeholder="Lisbon in July">
+      <div class="grid2">
+        <div><label for="sStart">First day</label><input id="sStart" type="date"></div>
+        <div><label for="sEnd">Last day</label><input id="sEnd" type="date"></div>
+      </div>
+      <div class="row"><span class="msg" id="sMsg" role="alert"></span><button class="btn primary">Save</button></div>
+    </form>
+    <h2>Outside calendars</h2>
+    <p class="note">Paste a calendar's secret or public <b>.ics</b> link (Google: <i>Settings → the calendar → Secret address in iCal format</i>;
+      iCloud: <i>share → Public calendar</i>; Outlook: <i>Shared calendars → Publish → ICS</i>). The box fetches it while it's online,
+      every half hour, and keeps the last copy for when it isn't. Everyone sees the events; only you see the link.</p>
+    <div class="list" id="feedList"></div>
+    <form class="box" id="fForm" style="margin-top:10px">
+      <div class="grid3">
+        <div><label for="fName">Name</label><input id="fName" maxlength="40" placeholder="Family" required></div>
+        <div><label for="fColor">Colour</label><input id="fColor" type="color" value="#7fb8e6" style="height:42px;padding:4px"></div>
+      </div>
+      <label for="fUrl">Link (https:// or webcal://)</label><input id="fUrl" inputmode="url" placeholder="webcal://…/basic.ics" required>
+      <div class="row"><span class="msg" id="fMsg" role="alert"></span>
+        <span><button class="btn" type="button" id="fRefresh">Fetch all now</button> <button class="btn primary" id="fBtn">Add calendar</button></span></div>
+    </form>
+  </section>
+</main>
+
+<dialog id="evDlg">
+  <form id="evForm" method="dialog">
+    <h3 id="evHead">Add to the calendar</h3>
+    <label for="eTitle">What</label><input id="eTitle" maxlength="80" placeholder="Dinner at Ramiro · Ferry · Museum" required>
+    <div class="grid2">
+      <div><label for="eDate">Day</label><input id="eDate" type="date" required></div>
+      <div><label for="eTz">Time zone</label><select id="eTz"></select></div>
+    </div>
+    <div class="grid2">
+      <div><label for="eTime">From (empty = all day)</label><input id="eTime" type="time"></div>
+      <div><label for="eEnd">Until (optional)</label><input id="eEnd" type="time"></div>
+    </div>
+    <label for="ePlace">Where</label><input id="ePlace" maxlength="120" placeholder="Address, pier, gate…">
+    <label for="eNotes">Notes</label><textarea id="eNotes" maxlength="500" placeholder="Booking number, what to bring…"></textarea>
+    <label>Who's going</label><div class="checks" id="eGoing"></div>
+    <div class="row"><span class="msg" id="eMsg" role="alert"></span>
+      <span><button class="btn" type="button" id="eCancel">Cancel</button> <button class="btn primary" id="eSave" value="save">Save</button></span></div>
+  </form>
+</dialog>
+
+<dialog id="pDlg">
+  <form id="pForm" method="dialog">
+    <h3 id="pHead">Who's coming?</h3>
+    <div class="grid3">
+      <div><label for="pName">Name</label><input id="pName" maxlength="20" required></div>
+      <div><label for="pAvatar">Emoji</label><input id="pAvatar" maxlength="8" placeholder="🙂"></div>
+    </div>
+    <p class="note" id="pNote"></p>
+    <div class="row"><span class="msg" id="pMsg" role="alert"></span>
+      <span><button class="btn" type="button" id="pCancel">Cancel</button> <button class="btn primary">Add</button></span></div>
+  </form>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let owner = "";
+try { owner = localStorage.getItem("trip.owner") || ""; } catch {}
+if (!/^[A-Za-z0-9_-]{16,64}$/.test(owner)) {
+  owner = [...crypto.getRandomValues(new Uint8Array(18))].map(b => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[b & 63]).join("");
+  try { localStorage.setItem("trip.owner", owner); } catch {}
+}
+const H = { "X-Trip": "1", "X-Trip-Owner": owner };
+const JH = { ...H, "Content-Type": "application/json" };
+const store = (k, v) => { try { v === undefined ? null : localStorage.setItem("trip." + k, v); return localStorage.getItem("trip." + k); } catch { return null; } };
+
+let T = null, version = -1, tab = "cal", view = store("view") || "day", selDay = null, showPast = false;
+const phoneTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+let viewTz = store("viewTz") || phoneTz;
+const validTz = tz => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return true; } catch { return false; } };
+if (!validTz(viewTz)) viewTz = phoneTz;
+const ZONES = (() => { try { return Intl.supportedValuesOf("timeZone"); } catch { return [phoneTz, "UTC", "Europe/London", "Europe/Lisbon", "Europe/Paris", "America/New_York", "Asia/Tokyo"]; } })();
+const shortTz = tz => String(tz || "").split("/").pop().replace(/_/g, " ");
+
+// ---------- dates ----------
+const isoIn = (ts, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts * 1000));
+const hmIn = (ts, tz) => new Date(ts * 1000).toLocaleTimeString([], { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+const todayIso = () => isoIn(Date.now() / 1000, viewTz);
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayName = (iso, opts) => new Date(iso + "T12:00:00Z").toLocaleDateString(undefined, { timeZone: "UTC", ...opts });
+const longDay = iso => dayName(iso, { weekday: "long", day: "numeric", month: "long" });
+const shortDate = ts => new Date(ts * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " " + new Date(ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+// every event → occurrences per day in the view's time zone
+function items() {
+  const out = [];
+  const push = (e, outside) => {
+    if (e.all_day) {
+      let d = e.date, last = e.end_date || e.date, n = 0;
+      while (d <= last && n++ < 60) { out.push({ e, outside, day: d, sort: "", allDay: true }); d = addDays(d, 1); }
+    } else if (e.floating || !e.start) {
+      out.push({ e, outside, day: e.date, sort: e.time, time: e.time, end: e.end_time || "", floating: true });
+    } else {
+      const own = e.tz && validTz(e.tz) && e.tz !== viewTz ? e.tz : null;
+      const time = new Intl.DateTimeFormat("en-GB", { timeZone: viewTz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(e.start * 1000));
+      out.push({ e, outside, day: isoIn(e.start, viewTz), sort: time,
+                 time: hmIn(e.start, viewTz), end: e.end ? hmIn(e.end, viewTz) : "", own,
+                 ownTime: own ? hmIn(e.start, own) : "", past: (e.end || e.start + 3600) < Date.now() / 1000 });
+    }
+  };
+  T.events.forEach(e => push(e, false));
+  T.outside.forEach(e => push(e, true));
+  return out.sort((a, b) => a.day.localeCompare(b.day) || (a.allDay === b.allDay ? 0 : a.allDay ? -1 : 1) || String(a.sort).localeCompare(String(b.sort)));
+}
+
+const personChip = p => `${esc(p.avatar)} ${esc(p.name)}`;
+function evCard(it) {
+  const e = it.e, src = e.source;
+  const t = it.allDay ? `all day` : `${esc(it.time)}${it.end ? `<small>–${esc(it.end)}</small>` : ""}`
+    + (it.own ? `<small>${esc(it.ownTime)} ${esc(shortTz(it.own))}</small>` : "") + (it.floating ? `<small>local time</small>` : "");
+  const meIn = T.my_person && e.going?.some(p => p.id === T.my_person);
+  const acts = [];
+  if (!it.outside) {
+    if (T.my_person) acts.push(`<button class="btn small" type="button" data-going="${esc(e.id)}" data-on="${meIn ? 0 : 1}">${meIn ? "I'm not going" : "I'm going"}</button>`);
+    if (e.mine || T.admin) acts.push(`<button class="btn small" type="button" data-edit="${esc(e.id)}">Edit</button><button class="del" type="button" data-del="events/${esc(e.id)}">remove</button>`);
+  }
+  return `<div class="ev${it.outside ? " outside" : ""}${it.past ? " past" : ""}"${src ? ` style="--c:${esc(src.color)}"` : ""}>
+    <div class="t">${t}</div>
+    <div><div class="title">${esc(e.title)}</div>
+      <div class="meta">${[e.place && esc(e.place), it.allDay && e.end_date && e.end_date !== e.date ? `until ${esc(dayName(e.end_date, { weekday: "short", day: "numeric", month: "short" }))}` : ""].filter(Boolean).join(" · ")}</div>
+      ${e.notes ? `<div class="notes">${esc(e.notes)}</div>` : ""}
+      ${e.going?.length ? `<div class="going">${e.going.map(p => `<span>${personChip(p)}</span>`).join("")}</div>` : ""}
+      <div class="meta">${src ? `<span class="src" style="--c:${esc(src.color)}"><i></i>${esc(src.name)} · saved ${src.saved ? esc(shortDate(src.saved)) : "—"}</span>`
+        : `added by ${e.by ? personChip(e.by) : "someone"}`}</div>
+      ${acts.length ? `<div class="acts">${acts.join("")}</div>` : ""}</div></div>`;
+}
+
+function dayRange(all) {
+  const today = todayIso(), s = T.settings;
+  let days = new Set();
+  if (s.start && s.end) { for (let d = s.start, n = 0; d <= s.end && n < 370; d = addDays(d, 1), n++) days.add(d); }
+  else for (let n = 0; n < 7; n++) days.add(addDays(today, n));
+  all.forEach(it => days.add(it.day));
+  return [...days].sort().slice(0, 400);
+}
+
+function renderCal() {
+  const all = items();
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  $("#days").hidden = view !== "day";
+  if (view === "day") {
+    const days = dayRange(all);
+    // today during the trip, else its first day (or the first day with something on it)
+    if (!selDay || !days.includes(selDay)) selDay = days.includes(todayIso()) ? todayIso() : (days.find(d => d >= todayIso()) || days[days.length - 1]);
+    const count = {}; all.forEach(it => count[it.day] = (count[it.day] || 0) + 1);
+    $("#days").innerHTML = days.map(d => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}" class="${d === todayIso() ? "today" : ""}" aria-label="${esc(longDay(d))}">
+      ${esc(dayName(d, { weekday: "short" }))}<b>${+d.slice(8)}</b><span class="dot">${"<i></i>".repeat(Math.min(3, count[d] || 0))}</span></button>`).join("");
+    const sel = $("#days").querySelector('[aria-pressed="true"]'); if (sel && !renderCal.scrolled) { sel.scrollIntoView({ inline: "center", block: "nearest" }); renderCal.scrolled = true; }
+    const its = all.filter(it => it.day === selDay);
+    $("#calBody").innerHTML = `<div class="dayhead">${esc(longDay(selDay))}${selDay === todayIso() ? " <small>today</small>" : ""}</div>`
+      + (its.length ? `<div class="list">${its.map(evCard).join("")}</div>` : `<p class="empty">Nothing on this day yet.</p>`);
+  } else {
+    const today = todayIso();
+    const shown = all.filter(it => showPast || it.day >= today);
+    let html = "", last = "";
+    shown.forEach(it => { if (it.day !== last) { html += `${last ? "</div>" : ""}<div class="dayhead">${esc(longDay(it.day))}${it.day === today ? " <small>today</small>" : ""}</div><div class="list">`; last = it.day; } html += evCard(it); });
+    if (last) html += "</div>";
+    const hidden = all.length - shown.length;
+    $("#calBody").innerHTML = (html || `<p class="empty">Nothing coming up. Add the first thing with the button below.</p>`)
+      + (hidden || showPast ? `<div class="row"><button class="btn small" type="button" id="pastBtn">${showPast ? "Hide past days" : `Show ${hidden} earlier`}</button></div>` : "");
+    $("#pastBtn")?.addEventListener("click", () => { showPast = !showPast; renderCal(); });
+  }
+  const f = T.feeds;
+  $("#feedNote").innerHTML = f.length ? "Also showing, read-only: " + f.map(x => `<span class="src" style="--c:${esc(x.color)}"><i></i>${esc(x.name)}</span> (${x.saved ? `saved ${esc(shortDate(x.saved))}` : "not fetched yet: the box needs to be online"}${x.more ? ", first 500" : ""})`).join(", ") : "";
+}
+
+// ---------- people ----------
+function renderPeople() {
+  const me = T.people.find(p => p.is_me);
+  $("#people").innerHTML = T.people.map(p => `<span class="chip${p.is_me ? " me" : ""}" title="${p.is_me ? "You" : p.phone ? "" : "No phone on the hotspot"}">${personChip(p)}${p.removable ? ` <button type="button" aria-label="Take ${esc(p.name)} off the trip" data-delp="${esc(p.id)}">×</button>` : ""}</span>`).join("")
+    + (me ? "" : `<button class="linkbtn" type="button" id="addMe">+ Add me${T.me ? ` (${esc(T.me.avatar)} ${esc(T.me.name)})` : ""}</button>`)
+    + `<button class="linkbtn" type="button" id="addOther">+ Someone else</button>`;
+}
+function openPerson(me) {
+  $("#pForm").dataset.me = me ? "1" : "";
+  $("#pHead").textContent = me ? "Add yourself" : "Add someone to the trip";
+  $("#pName").value = me && T.me ? T.me.name : ""; $("#pAvatar").value = me && T.me ? T.me.avatar : "";
+  $("#pNote").innerHTML = me ? (T.me ? "Your name from the AirplaneMode page." : `Tip: <a href="../">pick a name on the AirplaneMode page</a> and it follows you to every app and phone.`)
+    : "For someone without a phone here, or who hasn't opened this yet. They can still be in expenses and plans.";
+  $("#pMsg").textContent = ""; $("#pDlg").showModal(); $("#pName").focus();
+}
+
+// ---------- packing ----------
+function renderPack() {
+  const tick = x => `<div class="tick${x.done ? " done" : ""}"><input type="checkbox" ${x.done ? "checked" : ""} data-tick="${esc(x.id)}" aria-label="${esc(x.text)} packed">
+    <span class="txt">${esc(x.text)}${!x.personal ? ` <small>${x.done && x.done_by ? `packed by ${personChip(x.done_by)}` : x.by ? `· ${personChip(x.by)}` : ""}</small>` : ""}</span>
+    ${x.mine || T.admin ? `<button type="button" aria-label="Remove ${esc(x.text)}" data-del="packing/${esc(x.id)}">×</button>` : ""}</div>`;
+  const sh = T.packing.filter(x => !x.personal), mine = T.packing.filter(x => x.personal);
+  const order = a => [...a.filter(x => !x.done), ...a.filter(x => x.done)];
+  $("#sharedList").innerHTML = order(sh).map(tick).join("") || `<p class="empty">Things one of you needs to bring for everyone.</p>`;
+  $("#mineList").innerHTML = order(mine).map(tick).join("") || `<p class="empty">Your own list.</p>`;
+  $("#sharedCount").textContent = sh.length ? `${sh.filter(x => x.done).length}/${sh.length} packed` : "";
+  $("#mineCount").textContent = mine.length ? `${mine.filter(x => x.done).length}/${mine.length} packed` : "";
+}
+
+// ---------- money ----------
+let peopleKey = "";
+function renderMoney() {
+  const P = Object.fromEntries(T.people.map(p => [p.id, p]));
+  const who = id => P[id] ? personChip(P[id]) : "someone who left";
+  const key = JSON.stringify(T.people.map(p => [p.id, p.name, p.avatar]));
+  if (key !== peopleKey) {
+    peopleKey = key;
+    const mine = T.my_person;
+    $("#xPaid").innerHTML = T.people.map(p => `<option value="${esc(p.id)}"${p.id === mine ? " selected" : ""}>${personChip(p)}</option>`).join("") || `<option value="">Add people to the trip first</option>`;
+    $("#xSplit").innerHTML = T.people.map(p => `<label><input type="checkbox" value="${esc(p.id)}" checked> ${personChip(p)}</label>`).join("") || `<span class="note">Add people at the top first.</span>`;
+  }
+  const curs = [...new Set(T.expenses.map(x => x.currency))];
+  $("#curList").innerHTML = [...new Set([...curs, "EUR", "USD", "GBP", "JPY", "CHF", "AUD", "CAD", "THB", "VND", "MXN"])].map(c => `<option value="${c}">`).join("");
+  if (!$("#xCur").value && curs.length) $("#xCur").value = T.expenses[0].currency;
+  const m = T.money;
+  const pays = (list, cur) => list.length ? list.map(p => `<div class="pay">${who(p.from)} <span class="note">pays</span> ${who(p.to)}<span class="amt">${esc(p.amount)} ${esc(cur)}</span></div>`).join("") : `<p class="empty">All square in ${esc(cur)}.</p>`;
+  let html = m.currencies.map(c => `<div class="dayhead">${esc(c.currency)} <small>${esc(c.spent)} spent</small></div><div class="list">${pays(c.payments, c.currency)}</div>`).join("");
+  if (m.combined) html += `<div class="dayhead">Or all in ${esc(m.combined.currency)} <small>at the rates below</small></div><div class="list">${pays(m.combined.payments, m.combined.currency)}</div>`;
+  else if (m.missing_rates.length && T.rates.base) html += `<p class="note">To settle all in ${esc(T.rates.base)}, add a rate for ${m.missing_rates.map(esc).join(", ")} below.</p>`;
+  $("#settle").innerHTML = html || `<p class="empty">No expenses yet. Add what someone paid for the group, and the box works out who owes whom.</p>`;
+  $("#xCount").textContent = T.expenses.length || "";
+  $("#xList").innerHTML = T.expenses.map(x => `<div class="x"><div class="body"><div>${esc(x.title)}</div>
+      <div class="meta">${who(x.paid_by)} paid${x.date ? ` · ${esc(dayName(x.date, { day: "numeric", month: "short" }))}` : ""} · split ${x.split.length === T.people.length ? "between everyone" : `with ${x.split.map(who).join(", ")}`}</div></div>
+      <span class="amt">${esc(x.amount)} ${esc(x.currency)}</span>${x.mine || T.admin ? `<button type="button" data-del="expenses/${esc(x.id)}">remove</button>` : ""}</div>`).join("") || "";
+  // rates editor: one row per currency used (other than the base)
+  if (document.activeElement?.closest("#rateForm")) return;
+  const r = T.rates;
+  $("#rBase").value = r.base || "";
+  const others = [...new Set([...curs, ...Object.keys(r.rates || {})])].filter(c => c !== (r.base || ""));
+  $("#rRates").innerHTML = others.map(c => `<label for="rate-${c}">1 ${c} = ? ${esc(r.base || "…")}</label><input id="rate-${c}" data-rate="${c}" inputmode="decimal" value="${esc(r.rates?.[c] || "")}" placeholder="e.g. 0.0062">`).join("");
+  $("#rAt").innerHTML = r.at ? `Set ${esc(shortDate(r.at))}${r.by ? ` by ${personChip(r.by)}` : ""}` : "";
+}
+
+// ---------- settings (admin) ----------
+async function loadFeeds() {
+  const r = await fetch("api/admin/feeds", { headers: H, cache: "no-store" });
+  if (!r.ok) return;
+  const d = await r.json();
+  $("#feedList").innerHTML = d.feeds.map(f => `<div class="feed" style="--c:${esc(f.color)}">
+      <div class="row" style="margin:0"><b>${esc(f.name)}</b><button class="btn small" type="button" data-delfeed="${esc(f.id)}">Remove</button></div>
+      <code>${esc(f.url)}</code>
+      <span class="note">${f.saved ? `${f.count} events${f.more ? " (the first 500)" : ""}, saved ${esc(shortDate(f.saved))}` : "Not fetched yet."}${f.tried ? ` · last tried ${esc(shortDate(f.tried))}` : ""}</span>
+      ${f.error ? `<span class="err">${esc(f.error)}${f.saved ? " The saved copy is still shown." : ""}</span>` : ""}</div>`).join("")
+    || `<p class="empty">None yet.</p>`;
+}
+function renderSettings() {
+  $("#setTab").hidden = !T.admin;
+  if (!T.admin && tab === "set") show("cal");
+  if (document.activeElement?.closest("#sForm")) return;
+  $("#sName").value = T.settings.name; $("#sStart").value = T.settings.start; $("#sEnd").value = T.settings.end;
+}
+
+function render() {
+  const s = T.settings;
+  $("#title").innerHTML = s.name ? esc(s.name) : `Trip <span>kit</span>`;
+  document.title = `${s.name || "Trip kit"} · AirplaneMode`;
+  $("#dates").textContent = s.start && s.end ? `${dayName(s.start, { day: "numeric", month: "short" })} – ${dayName(s.end, { day: "numeric", month: "short", year: "numeric" })}` : (s.name ? "Trip kit" : "Plans, packing and money for everyone on the hotspot");
+  renderPeople(); renderCal(); renderPack(); renderMoney(); renderSettings();
+}
+
+async function refresh(force) {
+  try {
+    const r = await fetch("api/trip", { headers: H, cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.statusText);
+    const changed = force || !T || d.version !== version || d.admin !== T.admin || JSON.stringify(d.me) !== JSON.stringify(T.me);
+    T = d; version = d.version;
+    if (changed) render();
+  } catch { /* box restarting: next time */ }
+}
+
+async function send(method, path, body, msg) {
+  if (msg) $(msg).textContent = "";
+  try {
+    const r = await fetch(path, { method, headers: body ? JH : H, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || "That didn't work. Try again.");
+    await refresh(true);
+    return d;
+  } catch (err) { if (msg) $(msg).textContent = err.message; else alert(err.message); return null; }
+}
+
+// ---------- tabs ----------
+function show(t) {
+  tab = t;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  ["cal", "pack", "money", "set"].forEach(id => $("#" + id).hidden = id !== t);
+  if (t === "set") loadFeeds();
+  try { history.replaceState(null, "", "#" + t); } catch {}
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { view = b.dataset.view; store("view", view); renderCal(); }));
+$("#viewTz").innerHTML = [...new Set([phoneTz, ...ZONES])].map(z => `<option value="${esc(z)}"${z === viewTz ? " selected" : ""}>${esc(z === phoneTz ? `${z} (this phone)` : z)}</option>`).join("");
+$("#viewTz").addEventListener("change", e => { viewTz = e.target.value; store("viewTz", viewTz); renderCal.scrolled = false; renderCal(); });
+$("#eTz").innerHTML = [...new Set([phoneTz, ...ZONES])].map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
+$("#icsUrl").textContent = new URL("calendar.ics", location.href).href.replace(/^https?:\/\//, "");
+
+// ---------- events dialog ----------
+let editing = null;
+function openEvent(e) {
+  editing = e || null;
+  $("#evHead").textContent = e ? "Change it" : "Add to the calendar";
+  $("#eTitle").value = e?.title || ""; $("#eDate").value = e?.date || (view === "day" && selDay) || todayIso();
+  $("#eTime").value = e?.time || ""; $("#eEnd").value = e?.end_time || ""; $("#ePlace").value = e?.place || ""; $("#eNotes").value = e?.notes || "";
+  $("#eTz").value = e?.tz || viewTz; if (!$("#eTz").value) $("#eTz").value = phoneTz;
+  const going = new Set((e?.going || []).map(p => p.id).concat(e ? [] : T.my_person ? [T.my_person] : []));
+  $("#eGoing").innerHTML = T.people.map(p => `<label><input type="checkbox" value="${esc(p.id)}"${going.has(p.id) ? " checked" : ""}> ${personChip(p)}</label>`).join("") || `<span class="note">Add people at the top to say who's going.</span>`;
+  $("#eMsg").textContent = ""; $("#evDlg").showModal();
+}
+$("#addEv").addEventListener("click", () => openEvent());
+$("#eCancel").addEventListener("click", () => $("#evDlg").close());
+$("#evForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const body = { title: $("#eTitle").value, date: $("#eDate").value, time: $("#eTime").value, end_time: $("#eTime").value ? $("#eEnd").value : "",
+    tz: $("#eTz").value, place: $("#ePlace").value, notes: $("#eNotes").value, going: [...$("#eGoing").querySelectorAll("input:checked")].map(i => i.value) };
+  $("#eSave").disabled = true;
+  const d = await send(editing ? "PUT" : "POST", editing ? `api/events/${editing.id}` : "api/events", body, "#eMsg");
+  $("#eSave").disabled = false;
+  if (d) { $("#evDlg").close(); selDay = d.start ? isoIn(d.start, viewTz) : d.date; renderCal.scrolled = false; renderCal(); }
+});
+
+// ---------- people dialog ----------
+$("#pCancel").addEventListener("click", () => $("#pDlg").close());
+$("#pForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const d = await send("POST", "api/people", { name: $("#pName").value, avatar: $("#pAvatar").value, me: !!$("#pForm").dataset.me }, "#pMsg");
+  if (d) $("#pDlg").close();
+});
+
+// ---------- forms ----------
+async function addPack(personal, input, msg) {
+  const v = $(input).value; if (!v.trim()) return;
+  if (await send("POST", "api/packing", { text: v, personal }, msg)) { $(input).value = ""; $(input).focus(); }
+}
+$("#addShared").addEventListener("submit", e => { e.preventDefault(); addPack(false, "#sharedText", "#sharedMsg"); });
+$("#addMine").addEventListener("submit", e => { e.preventDefault(); addPack(true, "#mineText", "#mineMsg"); });
+$("#xForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#xBtn").disabled = true;
+  const d = await send("POST", "api/expenses", { title: $("#xTitle").value, amount: $("#xAmount").value, currency: $("#xCur").value,
+    paid_by: $("#xPaid").value, split: [...$("#xSplit").querySelectorAll("input:checked")].map(i => i.value), date: $("#xDate").value }, "#xMsg");
+  $("#xBtn").disabled = false;
+  if (d) { $("#xTitle").value = ""; $("#xAmount").value = ""; }
+});
+$("#rateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const rates = Object.fromEntries([...document.querySelectorAll("[data-rate]")].map(i => [i.dataset.rate, i.value]));
+  document.activeElement?.blur();
+  await send("PUT", "api/rates", { base: $("#rBase").value, rates }, "#rMsg");
+});
+$("#rBase").addEventListener("input", () => document.querySelectorAll("#rRates label").forEach(l => l.textContent = l.textContent.replace(/= \? .*/, `= ? ${$("#rBase").value.toUpperCase() || "…"}`)));
+$("#sForm").addEventListener("submit", async e => {
+  e.preventDefault(); document.activeElement?.blur();
+  await send("PUT", "api/settings", { name: $("#sName").value, start: $("#sStart").value, end: $("#sEnd").value }, "#sMsg");
+});
+$("#fForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#fBtn").disabled = true; $("#fMsg").textContent = "Fetching…"; $("#fMsg").style.color = "var(--dim)";
+  const d = await send("POST", "api/feeds", { name: $("#fName").value, url: $("#fUrl").value, color: $("#fColor").value }, "#fMsg");
+  $("#fMsg").style.color = ""; $("#fBtn").disabled = false;
+  if (d) { $("#fMsg").textContent = d.error ? `Added. ${d.error} It'll try again every half hour.` : ""; $("#fName").value = ""; $("#fUrl").value = ""; loadFeeds(); }
+});
+$("#fRefresh").addEventListener("click", async e => {
+  e.target.disabled = true; e.target.textContent = "Fetching…";
+  await send("POST", "api/feeds/refresh", null, "#fMsg");
+  e.target.disabled = false; e.target.textContent = "Fetch all now"; loadFeeds();
+});
+
+// ---------- clicks on lists ----------
+document.addEventListener("click", async e => {
+  const t = e.target;
+  if (t.closest("#addMe")) return openPerson(true);
+  if (t.closest("#addOther")) return openPerson(false);
+  const day = t.closest("[data-day]"); if (day) { selDay = day.dataset.day; return renderCal(); }
+  const ed = t.closest("[data-edit]"); if (ed) return openEvent(T.events.find(x => x.id === ed.dataset.edit));
+  const go = t.closest("[data-going]"); if (go) { go.disabled = true; return send("POST", `api/events/${go.dataset.going}/going`, { going: go.dataset.on === "1" }); }
+  const dp = t.closest("[data-delp]");
+  if (dp) { const p = T.people.find(x => x.id === dp.dataset.delp); if (confirm(`Take ${p?.name || "them"} off the trip?`)) send("DELETE", `api/people/${dp.dataset.delp}`); return; }
+  const df = t.closest("[data-delfeed]");
+  if (df) { if (confirm("Remove this calendar and its saved events?")) { await send("DELETE", `api/feeds/${df.dataset.delfeed}`); loadFeeds(); } return; }
+  const del = t.closest("[data-del]");
+  if (del) { if (del.dataset.del.startsWith("packing/") || confirm("Remove it?")) { del.disabled = true; send("DELETE", "api/" + del.dataset.del); } }
+});
+document.addEventListener("change", e => {
+  const tk = e.target.closest("[data-tick]");
+  if (tk) send("POST", `api/packing/${tk.dataset.tick}/done`, { done: tk.checked });
+});
+
+const start = location.hash.slice(1);
+refresh(true).then(() => { if (["cal", "pack", "money", "set"].includes(start) && (start !== "set" || T?.admin)) show(start); });
+setInterval(() => { if (!document.hidden && !document.querySelector("dialog[open]")) refresh(); }, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>

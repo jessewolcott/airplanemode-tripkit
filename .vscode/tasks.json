@@ -1,0 +1,25 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Standalone: up",
+			"detail": "http://localhost:8777",
+			"type": "shell",
+			"command": "docker compose up -d --build",
+			"problemMatcher": []
+		},
+		{
+			"label": "Standalone: down",
+			"type": "shell",
+			"command": "docker compose down",
+			"problemMatcher": []
+		},
+		{
+			"label": "Tests: Trip kit",
+			"type": "shell",
+			"command": ".venv\Scripts\python tests/test_trip.py",
+			"group": { "kind": "test", "isDefault": true },
+			"problemMatcher": []
+		}
+	]
+}
