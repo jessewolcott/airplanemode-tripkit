@@ -41,5 +41,5 @@ docker compose up -d --build               # standalone: http://localhost:8777 (
 ## Releasing
 
 Push a `vX.Y.Z` tag. CI tests, then publishes `ghcr.io/jessewolcott/airplanemode-tripkit:X.Y.Z`
-(arm64 + amd64). **Ask Jesse before pushing a release tag.** Then pin it in the platform's
+(arm64 + amd64). **Ask Jesse before pushing a release tag.** Released: 0.1.0. Then pin it in the platform's
 `compose.yaml`. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
